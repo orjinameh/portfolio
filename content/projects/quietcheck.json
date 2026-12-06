@@ -1,0 +1,206 @@
+{
+  "slug": "quietcheck",
+  "name": "QuietCheck",
+  "order": 9,
+  "home": "trust",
+  "lenses": [
+    "trust"
+  ],
+  "exhibit": "quiet",
+  "tagline": "Prove you attended a check-in without revealing you are a patient.",
+  "summary": "A demo of one narrow privacy claim on Midnight: a person proves a clinic check-in to an employer desk and to a court desk without disclosing patient status, and each verifier receives a different, unlinkable pseudonym. Only a pseudonym, a verifier domain and an epoch are published. The proof is self-issued, so it demonstrates unlinkability, not clinic authentication.",
+  "deployment": {
+    "kind": "prototype",
+    "label": "Local demo and local devnet. Proofs are self-issued; no clinic authentication."
+  },
+  "technologies": [
+    "Midnight",
+    "Compact contracts",
+    "Zero-knowledge circuits",
+    "Next.js",
+    "TypeScript",
+    "Zod",
+    "Docker devnet",
+    "Vitest"
+  ],
+  "links": {
+    "repository": "https://github.com/orjinameh/quite-check",
+    "live": null,
+    "demo": null
+  },
+  "testInstructions": [
+    "Install Node 22 or 24 and npm. Docker with Compose is optional and only needed for the local devnet and the green health matrix.",
+    "From the project directory run npm install, copy .env.example to .env.local, then npm run demo:reset and npm run dev.",
+    "Open http://localhost:3000, click Run the demo, generate a visit secret, choose employer and click Check in.",
+    "Follow the link to /verifier/employer, then check in again for court and verify at /verifier/court. The byte-diff shows no shared identifier between the two pseudonyms.",
+    "Open /ledger to compare public entries with redacted private records. Run npm test for the 11 tests."
+  ],
+  "thumbnail": null,
+  "media": [
+    {
+      "type": "screenshot",
+      "src": "https://github.com/orjinameh/quite-check/raw/main/docs/demo.gif",
+      "alt": "Animated capture of the check-in flow and the employer and court verifier screens.",
+      "caption": "Check-in and verifier flow, from the repository README."
+    }
+  ],
+  "caseStudy": {
+    "problem": "Ordinary check-in flows ask for exactly the status that should stay private: a name, date of birth and insurance details, to record that someone attended a clinic. Disclosing that someone is a patient cannot be taken back once it is on a form or a ledger, and simple membership checks in a circuit can leak the checked element or link repeat visits.",
+    "objective": "Show one narrow, checkable claim: an attendance check-in with one public value per verifier domain and nothing else published, so an employer and a court cannot link the same person across their desks.",
+    "architecture": {
+      "summary": "The browser creates a 32-byte visit secret; a compiled Compact circuit binds it to a verifier domain and an epoch, keeps an attendance record private and publishes only a pseudonym. Each verifier checks only its own pseudonym.",
+      "nodes": [
+        {
+          "id": "device",
+          "label": "Patient browser: 32-byte visit secret",
+          "layer": 0,
+          "kind": "interface"
+        },
+        {
+          "id": "api",
+          "label": "Next.js route handlers (Zod-validated)",
+          "layer": 1,
+          "kind": "service"
+        },
+        {
+          "id": "circuit",
+          "label": "Compact circuits: recordCheckIn, verifyPseudonym",
+          "layer": 2,
+          "kind": "trust"
+        },
+        {
+          "id": "private",
+          "label": "Private state: attendance record",
+          "layer": 3,
+          "kind": "trust"
+        },
+        {
+          "id": "ledger",
+          "label": "Public ledger: pseudonym, domain, epoch",
+          "layer": 3,
+          "kind": "trust"
+        },
+        {
+          "id": "employer",
+          "label": "Employer desk",
+          "layer": 4,
+          "kind": "interface"
+        },
+        {
+          "id": "court",
+          "label": "Court desk",
+          "layer": 4,
+          "kind": "interface"
+        }
+      ],
+      "edges": [
+        {
+          "from": "device",
+          "to": "api",
+          "label": "visit secret"
+        },
+        {
+          "from": "api",
+          "to": "circuit"
+        },
+        {
+          "from": "circuit",
+          "to": "private"
+        },
+        {
+          "from": "circuit",
+          "to": "ledger"
+        },
+        {
+          "from": "ledger",
+          "to": "employer"
+        },
+        {
+          "from": "ledger",
+          "to": "court"
+        }
+      ]
+    },
+    "implementation": [
+      "A Compact contract exposes recordCheckIn and verifyPseudonym with private witnesses, a private attendance record and a public pseudonym set; compiled artifacts are committed to the repository.",
+      "Check-in binds the browser-generated visit secret to a verifier domain and an epoch, and the browser-derived commitment is checked against the circuit output.",
+      "The two verifier domains, employer and court, each verify only their own pseudonym and learn no clinic name, identity, date of birth, diagnosis, insurer or issuer bit.",
+      "A ledger inspector shows the public entries beside redacted private records, and a flagged published-bytes receipt shows the three public fields and their raw bytes.",
+      "Route handlers validate input with Zod and return field-level errors; a flagged health matrix checks the toolchain and a local Midnight devnet.",
+      "A local Docker devnet (node, indexer and proof server) can receive one real check-in through the deploy script."
+    ],
+    "decisions": [
+      {
+        "decision": "Move the disclosure boundary into the circuit",
+        "rationale": "The visit secret stays a private witness and each verifier receives a domain-separated value it can check without learning who else saw the proof."
+      },
+      {
+        "decision": "Two fixed verifier domains and a self-issued record",
+        "rationale": "These are the smallest assumptions needed to show cross-verifier unlinkability honestly; the limits are declared rather than hidden."
+      },
+      {
+        "decision": "Label simulated and recorded results",
+        "rationale": "Fixture responses carry recorded: true, and the UI flow is labelled local circuit simulation rather than a fresh devnet transaction."
+      }
+    ],
+    "demonstration": "The repository ships an animated demo and a narrated, captioned video of about two minutes, and the local run above reproduces the flow with no wallet, login or external account. No hosted app was supplied for this portfolio.",
+    "capabilities": [
+      {
+        "label": "Compact check-in and pseudonym verification circuits with private witnesses",
+        "status": "working"
+      },
+      {
+        "label": "Check-in, employer desk and court desk flow with a byte-diff",
+        "status": "working"
+      },
+      {
+        "label": "UI check-in and verification through the compiled circuits in a local API route",
+        "status": "simulated",
+        "note": "Labelled local circuit simulation, not a fresh devnet transaction"
+      },
+      {
+        "label": "One real check-in submitted to a local Docker devnet",
+        "status": "working",
+        "note": "Through the deploy script only"
+      },
+      {
+        "label": "Automated tests",
+        "status": "tested",
+        "note": "The README reports 11 tests across contract, API and privacy behaviour"
+      },
+      {
+        "label": "Clinic signature, issuer authenticity, revocation, replay resistance, wallet proving",
+        "status": "proposed",
+        "note": "Not in this build; listed on the README roadmap"
+      }
+    ],
+    "evidence": [
+      {
+        "label": "Narrated demo and screenshot",
+        "detail": "The repository includes a captioned demo video of about two minutes and a full-size screenshot.",
+        "source": "https://github.com/orjinameh/quite-check/blob/main/docs/screenshot-1.png"
+      },
+      {
+        "label": "Declared trust model",
+        "detail": "The README states what the proof does and does not establish, including that it is self-issued.",
+        "source": "https://github.com/orjinameh/quite-check"
+      }
+    ],
+    "limitations": [
+      "The proof is self-issued. It does not authenticate a clinic, an issuer, a patient identity or clinical eligibility, and there is no revocation or expiry.",
+      "The UI runs the compiled circuits in a local API route, so its results are labelled local circuit simulation; only the deploy script submitted a real devnet check-in.",
+      "The visit secret reaches that local route over localhost; production would have to execute witnesses on the patient’s device first.",
+      "A pseudonym is stable for one verifier and epoch, so a verifier can link its own proofs and anyone holding a pseudonym can replay it.",
+      "Only two verifier domains exist, and there is no wallet connector, QR handoff, browser extension or mobile app."
+    ],
+    "future": [
+      "Nonce-bound presentation to stop screenshot replay, then per-visit pseudonym rotation within one verifier.",
+      "A clinic-signed attendance attestation with a named key custodian.",
+      "A verifier-facing QR link and a public verify command, encrypted private-state recovery and live indexer subscriptions."
+    ]
+  },
+  "sources": [
+    "https://github.com/orjinameh/quite-check"
+  ],
+  "pending": null
+}

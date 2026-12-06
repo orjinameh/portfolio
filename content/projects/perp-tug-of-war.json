@@ -1,0 +1,189 @@
+{
+  "slug": "perp-tug-of-war",
+  "name": "Perp Tug of War",
+  "order": 4,
+  "home": "hall",
+  "lenses": [
+    "integrated",
+    "trust"
+  ],
+  "exhibit": "tug",
+  "tagline": "Bulls against Bears, trading real testnet perps in a 3D arena.",
+  "summary": "A team trading game on real dreamDEX perps on the Somnia Tokyo testnet. Players walk through a 3D world into a match room, are drawn onto Bulls or Bears at random, and trade from their own on-chain vault with the same play money. The team whose players gained more on average wins the other team’s stakes. Testnet only.",
+  "deployment": {
+    "kind": "testnet",
+    "label": "Testnet only. Nothing in it is real money."
+  },
+  "technologies": [
+    "Next.js",
+    "React",
+    "Tailwind CSS",
+    "three.js",
+    "viem",
+    "Somnia markets SDK",
+    "Solidity",
+    "dreamDEX perps"
+  ],
+  "links": {
+    "repository": "https://github.com/orjinameh/Perp-tow",
+    "live": null,
+    "demo": "https://youtu.be/0ZNcl_dnW_k"
+  },
+  "testInstructions": [
+    "Run npm install and copy .env.example to .env.local.",
+    "Set NEXT_PUBLIC_MATCH_SIZE (the most seats a room may have) and a DEPLOYER_KEY for a testnet wallet that holds some STT.",
+    "Run npm run deploy:squads to compile TugSquads.sol and write the contract address into .env.local, then npm run build and npm start.",
+    "In the app create a game wallet with a PIN, send it STT for gas and enough USDso for a seat, then open or join a room. Use testnet funds only."
+  ],
+  "thumbnail": null,
+  "media": [],
+  "caseStudy": {
+    "problem": "Trading interfaces are built around charts. The project explores whether trading perpetuals can work as a short team game in which everyone has the same play money, so skill decides the result.",
+    "objective": "Run a fair Bulls-versus-Bears match on real dreamDEX perps, with random teams, a vault per player and scoring settled on chain.",
+    "architecture": {
+      "summary": "A 3D arena client signs with a browser game wallet; the TugSquads contract seats players, creates a trading vault for each, scores the teams and pays out; orders are real market orders on dreamDEX perps.",
+      "nodes": [
+        {
+          "id": "arena",
+          "label": "3D arena client (Next.js, three.js)",
+          "layer": 0,
+          "kind": "interface"
+        },
+        {
+          "id": "wallet",
+          "label": "Game wallet (PIN-encrypted key in the browser)",
+          "layer": 0,
+          "kind": "interface"
+        },
+        {
+          "id": "contract",
+          "label": "TugSquads contract",
+          "layer": 1,
+          "kind": "trust"
+        },
+        {
+          "id": "vault",
+          "label": "TraderVault per player",
+          "layer": 2,
+          "kind": "trust"
+        },
+        {
+          "id": "dex",
+          "label": "dreamDEX perps and margin bank",
+          "layer": 3,
+          "kind": "service"
+        },
+        {
+          "id": "bot",
+          "label": "Sandboxed bot worker",
+          "layer": 1,
+          "kind": "compute"
+        }
+      ],
+      "edges": [
+        {
+          "from": "arena",
+          "to": "wallet",
+          "label": "signs"
+        },
+        {
+          "from": "wallet",
+          "to": "contract",
+          "label": "seat and stake"
+        },
+        {
+          "from": "contract",
+          "to": "vault",
+          "label": "creates"
+        },
+        {
+          "from": "vault",
+          "to": "dex",
+          "label": "market orders"
+        },
+        {
+          "from": "bot",
+          "to": "vault",
+          "label": "orders"
+        },
+        {
+          "from": "dex",
+          "to": "contract",
+          "label": "equity read for scoring"
+        }
+      ]
+    },
+    "implementation": [
+      "TugSquads.sol handles seats, stakes, random team draws, a TraderVault contract for each player, on-chain scoring and payouts; the operator can only collect the rake.",
+      "A seat costs a $10 USDso stake and creates the player’s own vault, funded with an equal bankroll (default $50) that comes back to them.",
+      "Each team is scored by the average gain in its players’ vault equity, read from dreamDEX’s margin bank; the better average wins and a tie refunds everyone.",
+      "A script box runs a player’s onTick function in a sandboxed worker and sends the returned order from their vault; orders are capped to the bankroll and 6 a minute.",
+      "A Leaders tab lets followers copy the direction of a top account on a market from their own wallet, a few seconds late and only while the tab is open.",
+      "Everything shown comes from the chain or the dreamDEX indexer; if something cannot be read the app shows an empty or offline state with the reason."
+    ],
+    "decisions": [
+      {
+        "decision": "Teams are drawn at random when you sit",
+        "rationale": "Nobody chooses a side, the second seat is always opposite the first, and leaving prevents re-entering the room to reroll."
+      },
+      {
+        "decision": "Score by average gain",
+        "rationale": "Averaging means team size is never an advantage, so uneven teams are fair."
+      },
+      {
+        "decision": "A vault for each player",
+        "rationale": "The vault trades only for its owner and pays only its owner."
+      },
+      {
+        "decision": "Sandbox player scripts",
+        "rationale": "A pasted bot never sees the player’s key and stops after repeated failures or when the match ends."
+      }
+    ],
+    "demonstration": "A recorded demo video was supplied for this project; the repository documents the recording script in DEMO.md. No hosted app was supplied, so the case study relies on the video and the test instructions above.",
+    "capabilities": [
+      {
+        "label": "Match flow with seats, random teams, vaults and on-chain scoring on the Somnia Tokyo testnet",
+        "status": "testnet"
+      },
+      {
+        "label": "Bring-your-own-bot script box in a sandboxed worker",
+        "status": "testnet"
+      },
+      {
+        "label": "Copy trading from the Leaders tab",
+        "status": "testnet",
+        "note": "A few seconds late, while the tab is open"
+      },
+      {
+        "label": "Contract test suite",
+        "status": "proposed",
+        "note": "The README says there is none yet"
+      }
+    ],
+    "evidence": [
+      {
+        "label": "Demo video",
+        "detail": "Recorded walkthrough supplied with the project.",
+        "source": "https://youtu.be/0ZNcl_dnW_k"
+      },
+      {
+        "label": "Security notes",
+        "detail": "SECURITY.md in the repository lists the known limits.",
+        "source": "https://github.com/orjinameh/Perp-tow/blob/main/SECURITY.md"
+      }
+    ],
+    "limitations": [
+      "Testnet only: nothing in it is real money.",
+      "One person with several wallets could collude across teams.",
+      "Team draws use the previous block’s hash.",
+      "The vault does not restrict which pool it trades on.",
+      "There is no contract test suite yet.",
+      "The game wallet key lives in the browser, encrypted with a PIN; it is for the testnet only and must never hold a key with real funds."
+    ],
+    "future": []
+  },
+  "sources": [
+    "https://github.com/orjinameh/Perp-tow"
+  ],
+  "pending": null
+}

@@ -1,0 +1,43 @@
+{
+  "slug": "mediwatch",
+  "name": "MediWatch",
+  "order": 2,
+  "home": "physical",
+  "lenses": [
+    "physical"
+  ],
+  "exhibit": "embedded",
+  "tagline": "An embedded health-monitoring system.",
+  "summary": "An embedded health-monitoring system. A detailed description is pending.",
+  "deployment": {
+    "kind": "pending",
+    "label": "Source material pending"
+  },
+  "technologies": [],
+  "links": {
+    "repository": null,
+    "live": null,
+    "demo": null
+  },
+  "testInstructions": null,
+  "thumbnail": null,
+  "media": [],
+  "caseStudy": {
+    "problem": null,
+    "objective": null,
+    "architecture": {
+      "summary": null,
+      "nodes": [],
+      "edges": []
+    },
+    "implementation": [],
+    "decisions": [],
+    "demonstration": null,
+    "capabilities": [],
+    "evidence": [],
+    "limitations": [],
+    "future": []
+  },
+  "sources": [],
+  "pending": "No repository URL or source material for MediWatch was available while this site was built, and none has been guessed. Add the material in content/projects/mediwatch.json: summary, hardware and firmware details, which readings are real and which are simulated, validation status and limitations."
+}

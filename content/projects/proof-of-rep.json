@@ -1,0 +1,44 @@
+{
+  "slug": "proof-of-rep",
+  "name": "Proof of Rep",
+  "order": 1,
+  "home": "physical",
+  "lenses": [
+    "physical",
+    "trust"
+  ],
+  "exhibit": "vision",
+  "tagline": "A computer-vision, verifiable-competition project.",
+  "summary": "A computer-vision and verifiable-competition project. The owner supplied a hosted app and a demo video for it; a detailed description of its features is pending.",
+  "deployment": {
+    "kind": "live",
+    "label": "Hosted app and demo video supplied by the owner"
+  },
+  "technologies": [],
+  "links": {
+    "repository": "https://github.com/orjinameh/Proof-of-rep",
+    "live": "https://proof-of-rep.onrender.com",
+    "demo": "https://youtu.be/69y7hmJlcpg"
+  },
+  "testInstructions": null,
+  "thumbnail": null,
+  "media": [],
+  "caseStudy": {
+    "problem": null,
+    "objective": null,
+    "architecture": {
+      "summary": null,
+      "nodes": [],
+      "edges": []
+    },
+    "implementation": [],
+    "decisions": [],
+    "demonstration": "The owner supplied a hosted app and a demo video for this project. Open them with the buttons on this page.",
+    "capabilities": [],
+    "evidence": [],
+    "limitations": [],
+    "future": []
+  },
+  "sources": [],
+  "pending": "The repository page could not be read while this site was built, so features, architecture and limitations are not described yet. Nothing has been assumed. The hosted app and demo video were supplied by the owner (the video title is Proof of Rep demo); fill in the case study in content/projects/proof-of-rep.json."
+}

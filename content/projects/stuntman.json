@@ -1,0 +1,249 @@
+{
+  "slug": "stuntman",
+  "name": "Stuntman",
+  "order": 3,
+  "home": "autonomous",
+  "lenses": [
+    "autonomous"
+  ],
+  "exhibit": "agents",
+  "tagline": "Plays the customers nobody wrote a test for.",
+  "summary": "A zero-dependency Node command-line tool that turns one plain-English purchase journey into a cast of adversarial human behaviours, proves which hazards are real in a real browser, hands a coding agent a typed repair brief, and locks every confirmed hazard into a test that replays for free.",
+  "deployment": {
+    "kind": "live",
+    "label": "Hosted explainer with an interactive simulation; the CLI is open source"
+  },
+  "technologies": [
+    "Node.js CLI",
+    "Kane CLI",
+    "Real-browser testing",
+    "JSON persona packs",
+    "Coding-agent repair loop",
+    "Vercel"
+  ],
+  "links": {
+    "repository": "https://github.com/orjinameh/stuntman",
+    "live": "https://stuntman-five.vercel.app",
+    "demo": null
+  },
+  "testInstructions": [
+    "Install Node 20 or newer and git, then clone the repository.",
+    "Run npm test for the 39 offline tests.",
+    "Run node bin/stuntman.mjs audit --fixture-state broken. It exits 1 because the impatient persona is confirmed.",
+    "Run node bin/stuntman.mjs brief F-001 to see the repair brief, then node bin/stuntman.mjs lock to lock the contract before the fix.",
+    "Run node bin/stuntman.mjs heal F-001 with --agent-cmd and --fixture-state fixed, then node bin/stuntman.mjs verify --fixture to replay the locked test.",
+    "Open runs/<timestamp>/report.html. Fixture data is labelled FIXTURE and is not live evidence."
+  ],
+  "thumbnail": null,
+  "media": [
+    {
+      "type": "test-evidence",
+      "src": "https://stuntman-five.vercel.app/evidence/1-agent-run-and-guard.jpg",
+      "alt": "Terminal at the start of the autonomous repair: the adapter reports the agent and the agent reads the demo server file.",
+      "caption": "The adapter starts the repair agent."
+    },
+    {
+      "type": "test-evidence",
+      "src": "https://stuntman-five.vercel.app/evidence/2-clean-verdict.jpg",
+      "alt": "Terminal showing the re-audit verdict CLEAN with 2 usable attempts out of 2.",
+      "caption": "Re-audit verdict: clean."
+    },
+    {
+      "type": "test-evidence",
+      "src": "https://stuntman-five.vercel.app/evidence/3-agent-diff.jpg",
+      "alt": "Git diff of the demo server showing a drafts store and a checkout token.",
+      "caption": "The agent’s diff (Repair B)."
+    },
+    {
+      "type": "test-evidence",
+      "src": "https://stuntman-five.vercel.app/evidence/4-verify-pass.jpg",
+      "alt": "Terminal showing the locked test replaying and passing.",
+      "caption": "Locked test replay: pass."
+    }
+  ],
+  "caseStudy": {
+    "problem": "A customer clicks Pay twice and the store charges them twice, yet the agent-written tests still pass, because they covered the happy path. Realistic human behaviour (double clicks, refreshes, the Back button, a stale form) is rarely tested.",
+    "objective": "Test whether an application preserves its invariants under realistic human behaviour, produce evidence for each failure, and verify the repair without letting the repair weaken the test.",
+    "architecture": {
+      "summary": "A journey and a set of persona packs are compiled into one plain-English objective, run in a real browser through Kane CLI, classified, turned into a brief, locked into a test, repaired by a coding agent and re-audited.",
+      "nodes": [
+        {
+          "id": "journey",
+          "label": "Journey and observations (stuntman.json)",
+          "layer": 0,
+          "kind": "interface"
+        },
+        {
+          "id": "personas",
+          "label": "Persona packs (personas/*.json)",
+          "layer": 0,
+          "kind": "interface"
+        },
+        {
+          "id": "compiler",
+          "label": "Compiler",
+          "layer": 1,
+          "kind": "compute"
+        },
+        {
+          "id": "kane",
+          "label": "Kane CLI in a real browser",
+          "layer": 2,
+          "kind": "service"
+        },
+        {
+          "id": "classifier",
+          "label": "Classifier (confidence rule)",
+          "layer": 3,
+          "kind": "compute"
+        },
+        {
+          "id": "report",
+          "label": "HTML report",
+          "layer": 4,
+          "kind": "interface"
+        },
+        {
+          "id": "brief",
+          "label": "Repair brief",
+          "layer": 4,
+          "kind": "interface"
+        },
+        {
+          "id": "lock",
+          "label": "Contract lock (_test.md and hashes)",
+          "layer": 5,
+          "kind": "trust"
+        },
+        {
+          "id": "agent",
+          "label": "Coding agent (heal)",
+          "layer": 6,
+          "kind": "compute"
+        }
+      ],
+      "edges": [
+        {
+          "from": "journey",
+          "to": "compiler"
+        },
+        {
+          "from": "personas",
+          "to": "compiler"
+        },
+        {
+          "from": "compiler",
+          "to": "kane",
+          "label": "objective"
+        },
+        {
+          "from": "kane",
+          "to": "classifier",
+          "label": "typed values"
+        },
+        {
+          "from": "classifier",
+          "to": "report"
+        },
+        {
+          "from": "classifier",
+          "to": "brief"
+        },
+        {
+          "from": "brief",
+          "to": "lock"
+        },
+        {
+          "from": "lock",
+          "to": "agent"
+        },
+        {
+          "from": "agent",
+          "to": "kane",
+          "label": "re-audit"
+        }
+      ]
+    },
+    "implementation": [
+      "A zero-dependency Node CLI with commands to init, audit, brief, lock, heal, verify, list personas and build a report.",
+      "Each persona is a JSON pack holding a behaviour and an invariant, so a new behaviour needs no code change. The shipped cast covers an impatient double-clicker, a refresher, a back-button user, a slow submitter and a returning customer as a control.",
+      "Kane must store typed observations (such as an order count), so verdicts rest on recorded values rather than on the agent’s opinion.",
+      "A confirmed hazard becomes a brief with behaviour, invariant, expected versus observed values, evidence, a repro command, a done-when checklist, suspect files and a do-not list.",
+      "The lock step writes the replayable _test.md and a lock file of contract hashes before the repair, so weakening the test shows up in git diff.",
+      "An offline fixture mode with hand-authored transcripts lets the whole loop run with no account; the repository ships 39 offline tests."
+    ],
+    "decisions": [
+      {
+        "decision": "One failure is never a finding",
+        "rationale": "Kane’s agentic runs are stochastic. Only failures run a second time, and a finding needs both usable runs to fail with the same typed value."
+      },
+      {
+        "decision": "Lock the test before the repair",
+        "rationale": "The agent that fixes the bug cannot quietly loosen the check it has to satisfy."
+      },
+      {
+        "decision": "Behaviours as data",
+        "rationale": "Persona packs are JSON files, so new hazards can be added without changing the tool."
+      },
+      {
+        "decision": "Label offline data as fixture",
+        "rationale": "Hand-authored fixtures reproduce the classifier, report, brief, lock and heal loop, and every report marks them FIXTURE so they are never mistaken for live evidence."
+      }
+    ],
+    "demonstration": "The hosted site walks through finding F-001 with an interactive simulation: the checkout page showed $49.00 while the server charged $61.00 after the cart changed and the customer paid on a stale form. The site states the simulation mirrors documented behaviour and is not the real server; it also shows four screenshots of the real repair run and the F-001 report.",
+    "capabilities": [
+      {
+        "label": "Offline audit, brief, lock, heal and verify loop on fixture data",
+        "status": "tested",
+        "note": "39 offline tests; fixture data is labelled FIXTURE"
+      },
+      {
+        "label": "Live audit in a real browser through Kane CLI",
+        "status": "working",
+        "note": "Finding F-001 was confirmed 2 of 2 runs; two personas came back inconclusive and one passed only weakly"
+      },
+      {
+        "label": "Autonomous repair by a coding agent and re-audit",
+        "status": "working",
+        "note": "Evidenced by screenshots and re-audit transcripts; the repaired source file was not saved"
+      },
+      {
+        "label": "Testing arbitrary applications",
+        "status": "unverified",
+        "note": "Only shop-style and note-style journeys have been exercised"
+      }
+    ],
+    "evidence": [
+      {
+        "label": "Finding F-001",
+        "detail": "Confirmed 2 of 2 in a real browser: the page showed $49.00 and the server charged $61.00.",
+        "source": "https://stuntman-five.vercel.app/report"
+      },
+      {
+        "label": "Locked test replay",
+        "detail": "verify --live replayed the locked stale-total test against the repaired app and passed in 118.0 seconds.",
+        "source": "https://stuntman-five.vercel.app/evidence/4-verify-pass.jpg"
+      },
+      {
+        "label": "Run log",
+        "detail": "LIVE_RUN.md records every live run, including the failures.",
+        "source": "https://github.com/orjinameh/stuntman/blob/main/LIVE_RUN.md"
+      }
+    ],
+    "limitations": [
+      "It is an evidence-backed research tool, not a security guarantee, and it does not find every vulnerability.",
+      "In the live runs two personas (slow-submit and returning) came back inconclusive and refresher passed only weakly; Kane works one step at a time in one tab.",
+      "The contract lock is a tripwire, not a security boundary: a determined agent with write access can still edit files.",
+      "The repair agent is told not to read git history but is not sandboxed from doing so.",
+      "Kane runs are stochastic; the two-pass rule reduces false findings but cannot remove them.",
+      "Repair B is evidenced by screenshots and transcripts only; just Repair A is checked in as code.",
+      "Only shop-style and note-style journeys have been exercised, on desktop web."
+    ],
+    "future": []
+  },
+  "sources": [
+    "https://github.com/orjinameh/stuntman",
+    "https://stuntman-five.vercel.app"
+  ],
+  "pending": null
+}

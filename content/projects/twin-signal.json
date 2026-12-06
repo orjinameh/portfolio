@@ -1,0 +1,43 @@
+{
+  "slug": "twin-signal",
+  "name": "Twin Signal",
+  "order": 7,
+  "home": "trust",
+  "lenses": [
+    "trust"
+  ],
+  "exhibit": "mesh",
+  "tagline": "A decentralized-protocol reliability project.",
+  "summary": "A decentralized-protocol reliability project. A detailed description of its features is pending.",
+  "deployment": {
+    "kind": "pending",
+    "label": "Source material pending"
+  },
+  "technologies": [],
+  "links": {
+    "repository": "https://github.com/orjinameh/twin-signal",
+    "live": null,
+    "demo": null
+  },
+  "testInstructions": null,
+  "thumbnail": null,
+  "media": [],
+  "caseStudy": {
+    "problem": null,
+    "objective": null,
+    "architecture": {
+      "summary": null,
+      "nodes": [],
+      "edges": []
+    },
+    "implementation": [],
+    "decisions": [],
+    "demonstration": null,
+    "capabilities": [],
+    "evidence": [],
+    "limitations": [],
+    "future": []
+  },
+  "sources": [],
+  "pending": "The repository page could not be read while this site was built, so features, architecture, deployment status and limitations are not described yet. Nothing has been assumed. Fill in the case study in content/projects/twin-signal.json."
+}

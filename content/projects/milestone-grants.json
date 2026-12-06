@@ -1,0 +1,176 @@
+{
+  "slug": "milestone-grants",
+  "name": "Milestone Grants",
+  "order": 10,
+  "home": "hall",
+  "lenses": [
+    "integrated",
+    "trust"
+  ],
+  "exhibit": "grants",
+  "tagline": "Grant funds that release only when reviewers approve delivered work.",
+  "summary": "Transparent, enforceable milestone funding on Portaldot. A funder locks tokens against ordered milestones, the recipient claims each one by anchoring the git commit that delivers it, an M-of-N reviewer panel approves, and funds release automatically at the threshold. The web app checks each anchored commit live against GitHub’s public API. Built for the Portaldot Hacker House.",
+  "deployment": {
+    "kind": "testnet",
+    "label": "Portaldot test network (chain ID 420420777). Testnet keys only."
+  },
+  "technologies": [
+    "Solidity",
+    "Portaldot (pallet-revive)",
+    "Next.js",
+    "React",
+    "TypeScript",
+    "Hardhat",
+    "ethers",
+    "GitHub public API"
+  ],
+  "links": {
+    "repository": "https://github.com/orjinameh/milestone-grants",
+    "live": null,
+    "demo": null
+  },
+  "testInstructions": [
+    "Run npm install, then npm run test:abi for the ABI encoder vectors and npm run crosscheck to compare the encoder with ethers for every UI call.",
+    "Run npm run compile and npm run test:contract for the contract tests.",
+    "To deploy, export a testnet-only DEPLOYER_PRIVATE_KEY funded with POT and run npm run deploy:portaldot, which writes deployment.json and sets the registry address in public/config.json.",
+    "Run npm run dev and open http://localhost:3000. Sign in with a Portaldot Substrate account (an address starting with 5)."
+  ],
+  "thumbnail": null,
+  "media": [],
+  "caseStudy": {
+    "problem": "A grant programme that releases resources based on milestone review has no enforceable record of what was delivered or approved. The project puts that mechanism on chain.",
+    "objective": "Lock funds against ordered milestones, require delivery evidence tied to a git commit, release money only on a reviewer-panel threshold, and let the funder reclaim whatever was not released after the deadline.",
+    "architecture": {
+      "summary": "A funder creates a grant in the MilestoneGrants contract; the recipient anchors a commit for each milestone; reviewers approve until the threshold releases the funds; the web app signs Substrate extrinsics and verifies commits against GitHub.",
+      "nodes": [
+        {
+          "id": "funder",
+          "label": "Funder: locks POT or an ERC-20 token",
+          "layer": 0,
+          "kind": "interface"
+        },
+        {
+          "id": "recipient",
+          "label": "Recipient: anchors a commit and evidence URL",
+          "layer": 0,
+          "kind": "interface"
+        },
+        {
+          "id": "app",
+          "label": "Web app: Substrate sign-in and revive.call",
+          "layer": 1,
+          "kind": "interface"
+        },
+        {
+          "id": "contract",
+          "label": "MilestoneGrants contract",
+          "layer": 2,
+          "kind": "trust"
+        },
+        {
+          "id": "reviewers",
+          "label": "Reviewer panel: M-of-N approvals",
+          "layer": 2,
+          "kind": "trust"
+        },
+        {
+          "id": "github",
+          "label": "GitHub public API: live commit check",
+          "layer": 3,
+          "kind": "service"
+        }
+      ],
+      "edges": [
+        {
+          "from": "funder",
+          "to": "app"
+        },
+        {
+          "from": "recipient",
+          "to": "app"
+        },
+        {
+          "from": "app",
+          "to": "contract",
+          "label": "extrinsics"
+        },
+        {
+          "from": "reviewers",
+          "to": "contract",
+          "label": "approve"
+        },
+        {
+          "from": "app",
+          "to": "github",
+          "label": "verify commit"
+        }
+      ]
+    },
+    "implementation": [
+      "createGrant takes native or ERC-20 funds, ordered milestones (up to 10), up to 10 reviewers and an M-of-N threshold; accounts are passed as 32-byte account ids.",
+      "claimMilestone is recipient-only, in order and before the deadline, and anchors a 20-byte commit hash with an evidence URL.",
+      "approveMilestone is reviewer-only with one vote each, and funds for the milestone release automatically at the threshold.",
+      "reclaim lets the funder take back the unreleased balance after the deadline.",
+      "The contract uses a reentrancy guard, checks-effects-interactions, custom errors and an event for every state change.",
+      "The web app has its own dependency-free ABI encoder, tested against the Solidity documentation vectors and cross-checked against ethers, and shows empty or offline states instead of fake data.",
+      "Keys are decrypted in the browser only, and writes are signed as revive.call extrinsics after a dry run for weight and deposit limits."
+    ],
+    "decisions": [
+      {
+        "decision": "Evidence is a git commit",
+        "rationale": "Anchoring the commit hash lets the app verify the commit live and show its author and whether it came before or after the grant was created."
+      },
+      {
+        "decision": "M-of-N approval releases funds automatically",
+        "rationale": "No single reviewer controls release, and no manual payout step is needed once the threshold is met."
+      },
+      {
+        "decision": "No reviewer rejection votes",
+        "rationale": "A stalled claim is resolved by the deadline and a reclaim instead of by a rejection mechanism."
+      },
+      {
+        "decision": "Everything is a Substrate account in the UI",
+        "rationale": "Recipients, reviewers and tokens are entered as 5… addresses and converted internally, so users never handle 0x addresses."
+      }
+    ],
+    "demonstration": "No hosted app or demo video was supplied for this project, so the case study relies on the repository and the test instructions above.",
+    "capabilities": [
+      {
+        "label": "Create, claim, approve and reclaim flow in the MilestoneGrants contract",
+        "status": "testnet"
+      },
+      {
+        "label": "Live verification of anchored commits against GitHub’s public API",
+        "status": "testnet"
+      },
+      {
+        "label": "ABI encoder vectors, ethers cross-check and contract tests",
+        "status": "tested",
+        "note": "Commands are in the repository; no results were recorded for this page"
+      },
+      {
+        "label": "Reviewer rejection votes, governance tokens and upgradeability",
+        "status": "proposed",
+        "note": "Explicitly out of scope in the README"
+      }
+    ],
+    "evidence": [
+      {
+        "label": "Contract and tests",
+        "detail": "The repository contains the contract, its tests and a deployment record.",
+        "source": "https://github.com/orjinameh/milestone-grants"
+      }
+    ],
+    "limitations": [
+      "Testnet only: deployment uses a testnet-only key funded with POT on the Portaldot test network.",
+      "There are no reviewer rejection votes; a stalled claim waits for the deadline and a reclaim.",
+      "Governance tokens and upgradeability are out of scope.",
+      "The README discloses that the project was built with AI assistance."
+    ],
+    "future": []
+  },
+  "sources": [
+    "https://github.com/orjinameh/milestone-grants"
+  ],
+  "pending": null
+}

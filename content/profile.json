@@ -1,0 +1,49 @@
+{
+  "name": "Orjinameh",
+  "title": "Mechatronics engineering graduate",
+  "background": {
+    "discipline": "Mechatronics Engineering",
+    "institution": null,
+    "summary": "Works across mechatronics, sensors, embedded systems and physical hardware; artificial intelligence, machine learning and intelligent agents; and blockchain, Web3, smart contracts and cryptographic systems. A multidisciplinary engineer and builder who can work across hardware, software, AI and decentralized infrastructure."
+  },
+  "philosophy": "I engineer intelligent, connected systems that bridge the physical and digital worlds.",
+  "capabilities": [
+    {
+      "label": "Sensors, electronics and embedded systems",
+      "stage": "sense"
+    },
+    {
+      "label": "Hardware and mechatronics",
+      "stage": "sense"
+    },
+    {
+      "label": "Robotics and control systems",
+      "stage": "sense"
+    },
+    {
+      "label": "Computer vision and machine learning",
+      "stage": "think"
+    },
+    {
+      "label": "AI agents and intelligent automation",
+      "stage": "think"
+    },
+    {
+      "label": "Blockchain and Web3",
+      "stage": "verify"
+    },
+    {
+      "label": "Cryptography and smart contracts",
+      "stage": "verify"
+    },
+    {
+      "label": "Integrated intelligent products and interactive systems",
+      "stage": "all"
+    }
+  ],
+  "links": {
+    "github": "https://github.com/orjinameh",
+    "linkedin": null,
+    "email": null
+  }
+}

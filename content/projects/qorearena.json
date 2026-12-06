@@ -1,0 +1,176 @@
+{
+  "slug": "qorearena",
+  "name": "QoreArena",
+  "order": 5,
+  "home": "trust",
+  "lenses": [
+    "trust"
+  ],
+  "exhibit": "arena",
+  "tagline": "A post-quantum, on-chain hidden-target duel.",
+  "summary": "Two players hide a secret square on a 16-cell board, stake QOR, take turns firing, and prove hit or miss with Merkle proofs. Every player action is signed with ML-DSA-87 and verified on chain through QoreChain’s post-quantum precompiles. Built for QoreChain: Build Before QDay on the Diana testnet.",
+  "deployment": {
+    "kind": "testnet",
+    "label": "Testnet only (QoreChain Diana, chain id 9800)"
+  },
+  "technologies": [
+    "Solidity",
+    "Foundry",
+    "Next.js",
+    "TypeScript",
+    "Tailwind CSS",
+    "viem",
+    "QoreChain SDKs",
+    "ML-DSA-87",
+    "Merkle proofs"
+  ],
+  "links": {
+    "repository": "https://github.com/orjinameh/qoreArena",
+    "live": null,
+    "demo": null
+  },
+  "testInstructions": [
+    "Install Node 20 or newer and Foundry, then run npm install and npm run forge-std.",
+    "Copy .env.example to .env and fill it locally. Never commit secrets or recovery codes.",
+    "Run npm test for the Foundry contract tests (the README reports 28 passing) and npm run test:web for the action encoding and proof tests.",
+    "Run npm run dev and open http://localhost:3000. Live transactions need a funded relayer and an open EVM window, opened with npm run relayer -- --open-window --arena <address>."
+  ],
+  "thumbnail": null,
+  "media": [],
+  "caseStudy": {
+    "problem": "Quantum-safe signatures are becoming practical rather than optional. The project asks what a complete on-chain game looks like when every player action is authenticated with a post-quantum signature.",
+    "objective": "Run a full create, join, fire, reveal and settle loop in which each action is signed with ML-DSA-87 and verified by QoreChain’s PQC precompiles, using real chain data and signed transactions.",
+    "architecture": {
+      "summary": "The browser signs each action and keeps the key in memory; a server-side relayer submits the signed payload to the Arena contract, which verifies it through two precompiles.",
+      "nodes": [
+        {
+          "id": "ui",
+          "label": "Browser UI (Next.js): signs actions in memory",
+          "layer": 0,
+          "kind": "interface"
+        },
+        {
+          "id": "relayer",
+          "label": "Relayer API (/api/relayer)",
+          "layer": 1,
+          "kind": "service"
+        },
+        {
+          "id": "arena",
+          "label": "Arena.sol on QoreChain Diana",
+          "layer": 2,
+          "kind": "trust"
+        },
+        {
+          "id": "status",
+          "label": "pqcKeyStatus precompile",
+          "layer": 3,
+          "kind": "trust"
+        },
+        {
+          "id": "verify",
+          "label": "pqcVerify precompile",
+          "layer": 3,
+          "kind": "trust"
+        }
+      ],
+      "edges": [
+        {
+          "from": "ui",
+          "to": "relayer",
+          "label": "signed payload"
+        },
+        {
+          "from": "relayer",
+          "to": "arena",
+          "label": "transaction"
+        },
+        {
+          "from": "arena",
+          "to": "status"
+        },
+        {
+          "from": "arena",
+          "to": "verify"
+        },
+        {
+          "from": "arena",
+          "to": "ui",
+          "label": "match state via RPC"
+        }
+      ]
+    },
+    "implementation": [
+      "Create: player A picks a secret cell from 0 to 15, commits a Merkle root, stakes QOR and signs the action. Join: player B commits a root, matches the stake and signs.",
+      "Fire and reveal: the active player fires at a cell; the defender proves hit or miss with a bit-indexed Merkle proof of depth 4, and the contract checks the proof and the signature. First hit wins and credits are recorded on chain.",
+      "Signed message: a fixed prefix plus the ABI-encoded chain id, contract address, match id, player, action, parameters and nonce, signed with ML-DSA-87 as raw message bytes.",
+      "The contract checks the precompile return length and fails closed, and validates key registration, algorithm and possession proof.",
+      "The UI reads real match state through viem and shows explicit empty, loading and error states."
+    ],
+    "decisions": [
+      {
+        "decision": "Commit to the board with a Merkle root",
+        "rationale": "The defender can prove an answer for one fired cell without publishing the whole board."
+      },
+      {
+        "decision": "Fail closed on post-quantum checks",
+        "rationale": "If the precompile result cannot be confirmed, the action is rejected."
+      },
+      {
+        "decision": "Sign in the browser, submit through a relayer",
+        "rationale": "Keys stay in browser memory while a funded server-side relayer submits the signed payload."
+      }
+    ],
+    "demonstration": "The README documents finished match 9 on the Diana testnet with successful create, join, fire and reveal transactions, three screenshots and a narrated demo video of about 51 seconds. No hosted app was supplied for this portfolio, so those are linked as evidence rather than offered as a live demo.",
+    "capabilities": [
+      {
+        "label": "Create, join, fire and reveal flow on the QoreChain Diana testnet",
+        "status": "testnet",
+        "note": "A finished match is documented in submission/PROOF.md"
+      },
+      {
+        "label": "ML-DSA-87 signing with on-chain verification of every player action",
+        "status": "testnet"
+      },
+      {
+        "label": "Foundry contract tests",
+        "status": "tested",
+        "note": "The README reports 28 passing"
+      },
+      {
+        "label": "Player-facing wallet flow",
+        "status": "proposed",
+        "note": "The in-browser move panel is a developer and demo tool; the README says production would use a wallet adapter"
+      }
+    ],
+    "evidence": [
+      {
+        "label": "Finished match on the Diana testnet",
+        "detail": "Match 9 is documented with successful create, join, fire and reveal transactions and an Arena contract address.",
+        "source": "https://github.com/orjinameh/qoreArena/blob/main/submission/PROOF.md"
+      },
+      {
+        "label": "Judge demo guide",
+        "detail": "Step-by-step guide for reviewing the project.",
+        "source": "https://github.com/orjinameh/qoreArena/blob/main/submission/JUDGE_DEMO.md"
+      },
+      {
+        "label": "Hosted app and demo video named in the README",
+        "detail": "The README links a hosted app and a YouTube demo of about 51 seconds.",
+        "source": "https://github.com/orjinameh/qoreArena"
+      }
+    ],
+    "limitations": [
+      "Testnet only (QoreChain Diana).",
+      "The in-browser Make your move panel is a developer and demo tool, not a player wallet flow: it needs a registered ML-DSA-87 key and an open, funded relayer window.",
+      "Contracts must be deployed before a scoped EVM window is opened, because scoped windows refuse contract creation."
+    ],
+    "future": [
+      "A production player flow would use a wallet adapter, as the README notes."
+    ]
+  },
+  "sources": [
+    "https://github.com/orjinameh/qoreArena"
+  ],
+  "pending": null
+}

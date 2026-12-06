@@ -1,0 +1,88 @@
+{
+  "name": "The Engineering Frontier",
+  "facility": "Research Facility 01",
+  "tagline": "I engineer intelligent, connected systems that bridge the physical and digital worlds.",
+  "description": "An explorable engineering facility. Sensors and hardware, autonomous intelligence, and cryptographic trust, presented as one connected body of work.",
+  "narrative": [
+    {
+      "id": "sense",
+      "label": "Sense",
+      "text": "Physical systems, sensors, hardware, embedded engineering and perception."
+    },
+    {
+      "id": "think",
+      "label": "Think",
+      "text": "Artificial intelligence, machine learning, autonomous agents and decision systems."
+    },
+    {
+      "id": "verify",
+      "label": "Verify",
+      "text": "Cryptography, blockchain, smart contracts and trusted digital infrastructure."
+    }
+  ],
+  "installation": {
+    "name": "Meridian Engine",
+    "summary": "The central installation. Three coaxial mechanisms stand for the three disciplines: a sensing array, a neural lattice and a verification vault, turning together as one machine."
+  },
+  "lenses": [
+    {
+      "id": "physical",
+      "name": "Physical Intelligence",
+      "code": "Wing A",
+      "narrative": "sense",
+      "summary": "Machinery, robotic installations and sensor structures.",
+      "disciplines": [
+        "Sensors",
+        "Electronics",
+        "Embedded systems",
+        "Robotics",
+        "Control systems",
+        "Computer vision",
+        "Mechatronics"
+      ]
+    },
+    {
+      "id": "autonomous",
+      "name": "Autonomous Intelligence",
+      "code": "Wing B",
+      "narrative": "think",
+      "summary": "Perception and autonomous decision-making, from neural structures to agent interaction.",
+      "disciplines": [
+        "Neural networks",
+        "Intelligent control",
+        "AI agents",
+        "Computer vision",
+        "Data processing"
+      ]
+    },
+    {
+      "id": "trust",
+      "name": "Trust Infrastructure",
+      "code": "Wing C",
+      "narrative": "verify",
+      "summary": "Cryptography and secure digital infrastructure.",
+      "disciplines": [
+        "Cryptography",
+        "Distributed networks",
+        "Transactions",
+        "Smart contracts",
+        "Verification",
+        "Cross-chain systems"
+      ]
+    },
+    {
+      "id": "integrated",
+      "name": "Integrated Experiences",
+      "code": "Central hall gallery",
+      "narrative": "all",
+      "summary": "Interactive products where hardware, intelligence and verification meet, set into the wall of the central hall.",
+      "disciplines": [
+        "Interactive systems",
+        "Games",
+        "Trading",
+        "Grants",
+        "Smart contracts"
+      ]
+    }
+  ]
+}

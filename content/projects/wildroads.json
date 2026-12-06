@@ -1,0 +1,178 @@
+{
+  "slug": "wildroads",
+  "name": "Wildroads",
+  "order": 8,
+  "home": "physical",
+  "lenses": [
+    "physical",
+    "autonomous"
+  ],
+  "exhibit": "roads",
+  "tagline": "A road map the community builds from phone sensors.",
+  "summary": "A community-run road map built from phone sensors, with AI road and traffic reports written through Otari, Mozilla.ai’s open-source LLM gateway. The phone’s accelerometer and GPS are processed on the device and only anonymised segment summaries are uploaded. Built for Mozilla’s Developers Wilding hackathon.",
+  "deployment": {
+    "kind": "prototype",
+    "label": "Prototype. On-phone trips and AI reports are not yet checked on real data."
+  },
+  "technologies": [
+    "Phone accelerometer and GPS",
+    "On-device signal processing",
+    "Otari LLM gateway",
+    "Open-weight models",
+    "MongoDB Atlas",
+    "Next.js",
+    "Vercel"
+  ],
+  "links": {
+    "repository": "https://github.com/orjinameh/Wildroads",
+    "live": null,
+    "demo": null
+  },
+  "testInstructions": [
+    "Run cd app && npm install && npm run dev. Without MONGODB_URI the app stores data in a local SQLite file (Node 22.18 or newer).",
+    "Run cd app && npm test for the 11 signal-processing tests, which push known-amplitude sine waves through the filter and segmenter.",
+    "On a phone over HTTPS open /record, enable sensors and run the 12-second baseline. It reads the real accelerometer and needs no GPS lock.",
+    "A real trip needs at least about 9 km/h of movement. Record the same route at least 3 times so map cells can be confirmed.",
+    "For the AI report set OTARI_BASE_URL, OTARI_MODEL, OTARI_WRITER_MODEL and OTARI_KEYS in your shell."
+  ],
+  "thumbnail": null,
+  "media": [],
+  "caseStudy": {
+    "problem": "Drivers should not touch their phones to report road problems. The goal is to let the phone feel the road and turn what it measures into reports a road agency can act on.",
+    "objective": "Build a community-run road map from phone sensors in which raw data never leaves the phone, repeat trips confirm findings, and AI reports are produced under budgets enforced for each community group.",
+    "architecture": {
+      "summary": "The phone computes road roughness on the device and uploads only segment summaries; the server bins them into grid cells for the map layers; two models working through Otari write the report.",
+      "nodes": [
+        {
+          "id": "phone",
+          "label": "Phone: accelerometer, GPS, on-device processing",
+          "layer": 0,
+          "kind": "physical"
+        },
+        {
+          "id": "upload",
+          "label": "Segment summaries (location, RRI, speed)",
+          "layer": 1,
+          "kind": "interface"
+        },
+        {
+          "id": "grid",
+          "label": "Server grid cells and database",
+          "layer": 2,
+          "kind": "service"
+        },
+        {
+          "id": "map",
+          "label": "Roughness and Traffic layers",
+          "layer": 3,
+          "kind": "interface"
+        },
+        {
+          "id": "otari",
+          "label": "Otari gateway: analyst and writer models",
+          "layer": 3,
+          "kind": "compute"
+        },
+        {
+          "id": "report",
+          "label": "Road agency report",
+          "layer": 4,
+          "kind": "interface"
+        }
+      ],
+      "edges": [
+        {
+          "from": "phone",
+          "to": "upload"
+        },
+        {
+          "from": "upload",
+          "to": "grid"
+        },
+        {
+          "from": "grid",
+          "to": "map"
+        },
+        {
+          "from": "grid",
+          "to": "otari",
+          "label": "numbers"
+        },
+        {
+          "from": "otari",
+          "to": "report"
+        }
+      ]
+    },
+    "implementation": [
+      "In the browser the phone removes gravity, takes vertical vibration, cuts the trip into 25 m segments and computes a speed-normalised relative roughness index (RRI) for each; the first and last 200 m of every trip are dropped.",
+      "Only segment summaries are uploaded. The server reduces location to a grid cell of about 22 m, keeps no timestamps beyond a UTC day and no identity, and stores time of day as one of four bands.",
+      "A cell measured on two or more independent trips is marked confirmed. Segments too slow for roughness are kept as speed readings for the Traffic layer.",
+      "An analyst model runs code and a web search through Otari to return numbers as JSON, and a writer model turns only those numbers into a plain-language report.",
+      "Each community group has its own Otari key kept on the server, so the gateway enforces that group’s budget, with a per-member ceiling on top."
+    ],
+    "decisions": [
+      {
+        "decision": "Process on the device",
+        "rationale": "Raw accelerometer and GPS data never leave the phone, and trip ends are dropped so origins and destinations are never stored."
+      },
+      {
+        "decision": "Keep the index relative",
+        "rationale": "RRI is not IRI and is not calibrated across phones or vehicles, so comparisons use one reference phone and mount and judge quality by repeat-pass agreement."
+      },
+      {
+        "decision": "Separate analyst and writer models",
+        "rationale": "The writer only sees the analyst’s numbers, so the prose report is grounded in computed values."
+      },
+      {
+        "decision": "One gateway key per community group",
+        "rationale": "Spend is capped per group and per member by the gateway itself."
+      }
+    ],
+    "demonstration": "No hosted demo was supplied for this project. The README documents a 12-second baseline recording at /record, which reads the real accelerometer indoors without GPS, and says the app never generates or simulates signals.",
+    "capabilities": [
+      {
+        "label": "Segment engine tested with known-amplitude sine waves",
+        "status": "tested",
+        "note": "11 tests; they are maths checks"
+      },
+      {
+        "label": "Otari gateway calls through hosted otari.ai",
+        "status": "tested",
+        "note": "Model list, routing policy, code execution, web search and a budget refusal were checked"
+      },
+      {
+        "label": "On-phone recording, upload and the AI report on real trips",
+        "status": "unverified",
+        "note": "The README says these have not yet been checked with real trips"
+      },
+      {
+        "label": "Calibration against a reference road survey",
+        "status": "proposed"
+      }
+    ],
+    "evidence": [
+      {
+        "label": "Documented checks",
+        "detail": "The README lists the 11 passing segment-engine tests, a successful production build and the Otari calls, and says what is not yet checked.",
+        "source": "https://github.com/orjinameh/Wildroads"
+      }
+    ],
+    "limitations": [
+      "On-phone recording, upload and the AI report have not yet been checked on real trips.",
+      "RRI is relative and not calibrated across phones or vehicles.",
+      "Cells are a fixed grid of about 22 m, so a pass can split across two neighbouring cells.",
+      "Speed from one trip cannot tell congestion from a red light or a parked car, and the Traffic layer only covers roads the project’s own users drove.",
+      "The upload endpoint has no authentication or rate limiting, which is fine for a demo but not for production."
+    ],
+    "future": [
+      "Calibrate against a reference road survey in a pilot.",
+      "Offer aggregated, consented road-condition and traffic data to road agencies and fleets.",
+      "Reward verified contributions from grant or data revenue, with the community setting the budget through Otari."
+    ]
+  },
+  "sources": [
+    "https://github.com/orjinameh/Wildroads"
+  ],
+  "pending": null
+}

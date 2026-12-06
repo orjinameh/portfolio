@@ -1,0 +1,168 @@
+{
+  "slug": "dreamduel",
+  "name": "DreamDuel",
+  "order": 6,
+  "home": "hall",
+  "lenses": [
+    "integrated",
+    "trust"
+  ],
+  "exhibit": "duel",
+  "tagline": "A 20-second 1v1 combat arcade judged on a real testnet order book.",
+  "summary": "A retro one-versus-one fighting game in which each of seven locked rounds is a fresh UP or DOWN call, judged against the live dreamDEX event-contract order book on the Somnia testnet. Players approve funding once and then play without wallet pop-ups; round results are tracked as a paper ledger and settled with one final testnet payout.",
+  "deployment": {
+    "kind": "testnet",
+    "label": "Testnet only (Somnia testnet, tUSDC)"
+  },
+  "technologies": [
+    "Next.js 15",
+    "React 19",
+    "wagmi",
+    "RainbowKit",
+    "Recharts",
+    "MongoDB",
+    "Vitest",
+    "Somnia testnet",
+    "dreamDEX Event Contracts"
+  ],
+  "links": {
+    "repository": "https://github.com/orjinameh/Dream-squad",
+    "live": null,
+    "demo": null
+  },
+  "testInstructions": [
+    "Run npm install and copy .env.example to .env, then set MONGODB_URI and an STT-funded testnet OPERATOR_PRIVATE_KEY.",
+    "Run npm run dev and open http://localhost:3100.",
+    "Run npm test for the unit and integration suite, and npm run build for a production build.",
+    "Get testnet tUSDC and STT from the Somnia developer-group faucet linked in the README. Use testnet funds only."
+  ],
+  "thumbnail": null,
+  "media": [],
+  "caseStudy": {
+    "problem": "Event-contract trading terminals look intimidating to casual players. The project asks whether the same prediction mechanics can run as a fast arcade game with no wallet pop-ups mid-match.",
+    "objective": "Turn a binary event-contract position into a seven-round, 20-second-per-round duel that is server-authoritative, judged on the order book itself and settled with a single on-chain payout.",
+    "architecture": {
+      "summary": "The browser handles lobby, commit and battle screens; serverless route handlers run the authoritative round state machine and a MongoDB ledger; an operator wallet places orders on the dreamDEX router and pays out once at the end.",
+      "nodes": [
+        {
+          "id": "client",
+          "label": "Browser game (wagmi, RainbowKit)",
+          "layer": 0,
+          "kind": "interface"
+        },
+        {
+          "id": "api",
+          "label": "Route handlers: round state machine",
+          "layer": 1,
+          "kind": "compute"
+        },
+        {
+          "id": "db",
+          "label": "MongoDB match ledger (paper credit)",
+          "layer": 2,
+          "kind": "service"
+        },
+        {
+          "id": "operator",
+          "label": "Operator wallet",
+          "layer": 2,
+          "kind": "trust"
+        },
+        {
+          "id": "dex",
+          "label": "dreamDEX router and event-contract book",
+          "layer": 3,
+          "kind": "service"
+        },
+        {
+          "id": "escrow",
+          "label": "Round escrow and tUSDC vault",
+          "layer": 3,
+          "kind": "trust"
+        }
+      ],
+      "edges": [
+        {
+          "from": "client",
+          "to": "api",
+          "label": "commit and predict"
+        },
+        {
+          "from": "api",
+          "to": "db",
+          "label": "round results"
+        },
+        {
+          "from": "api",
+          "to": "operator",
+          "label": "orders"
+        },
+        {
+          "from": "operator",
+          "to": "dex",
+          "label": "IOC orders"
+        },
+        {
+          "from": "operator",
+          "to": "escrow",
+          "label": "stakes and payout"
+        }
+      ]
+    },
+    "implementation": [
+      "Each round has a 10-second commit phase with a fresh Attack or Defend pick, then a 10-second locked battle, then resolution; rounds advance on confirmations, not expired clocks.",
+      "Players approve funding once, sized for the number of rounds; each confirmed round then draws exactly its fill cost with a transferFrom.",
+      "A round is judged on the event-contract order book itself, comparing the YES mid-price at second 20 with second 10; an untouched book is an honest flat draw.",
+      "Wins and losses are credited instantly to an off-chain paper ledger in the MongoDB match document, and one on-chain tUSDC transfer pays the player at the end.",
+      "Atomic claims and idempotency keys are documented as the way to ensure one locked position, one funding draw and one payout per match.",
+      "A public queue, private invite-code rooms, a leaderboard and a Vitest suite covering the game loop, resolution, matchmaking and tape logic are included."
+    ],
+    "decisions": [
+      {
+        "decision": "Hybrid state engine with operator delegation",
+        "rationale": "A one-time approval lets an operator wallet place orders for the player, which removes wallet pop-ups during a 20-second round."
+      },
+      {
+        "decision": "Judge on the order book, not on spot price",
+        "rationale": "The house settles on the event-contract book, so the book decides each round; there is no spot fallback."
+      },
+      {
+        "decision": "Paper credit during play",
+        "rationale": "Logging results off chain avoids slow block latency mid-match while a single final transfer settles the money."
+      }
+    ],
+    "demonstration": "No hosted app or demo video was supplied for this project, so the case study relies on the repository and the test instructions above.",
+    "capabilities": [
+      {
+        "label": "Seven-round duel with server-authoritative commit, battle and resolution phases",
+        "status": "testnet"
+      },
+      {
+        "label": "Public queue and private invite-code matches",
+        "status": "testnet"
+      },
+      {
+        "label": "Automated tests for the game loop, resolution, matchmaking and tape logic",
+        "status": "tested",
+        "note": "A Vitest suite; no results were recorded for this page"
+      }
+    ],
+    "evidence": [
+      {
+        "label": "Source and tests",
+        "detail": "The repository includes the route handlers, escrow integrations and the Vitest suite.",
+        "source": "https://github.com/orjinameh/Dream-squad"
+      }
+    ],
+    "limitations": [
+      "Testnet only: it uses tUSDC on the Somnia testnet.",
+      "Round results live in an off-chain database ledger and an operator wallet relays stakes, funding draws and the final payout, so a match depends on that operator and database as well as on contracts.",
+      "Rounds are judged on 5-minute venue windows with a 15-minute fallback when the 5-minute series has gaps."
+    ],
+    "future": []
+  },
+  "sources": [
+    "https://github.com/orjinameh/Dream-squad"
+  ],
+  "pending": null
+}
