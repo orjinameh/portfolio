@@ -26,7 +26,7 @@
   ],
   "links": {
     "repository": "https://github.com/orjinameh/milestone-grants",
-    "live": https://milestone-grants.vercel.app,
+    "live": "https://milestone-grants.vercel.app",
     "demo": null
   },
   "testInstructions": [
