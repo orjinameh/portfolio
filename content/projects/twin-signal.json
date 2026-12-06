@@ -16,7 +16,7 @@
   "technologies": [],
   "links": {
     "repository": "https://github.com/orjinameh/twin-signal",
-    "live": null,
+    "live": https://twin-signal.vercel.app,
     "demo": null
   },
   "testInstructions": null,
