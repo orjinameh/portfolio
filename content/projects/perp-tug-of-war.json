@@ -26,7 +26,7 @@
   ],
   "links": {
     "repository": "https://github.com/orjinameh/Perp-tow",
-    "live": https://perp-tow.vercel.app,
+    "live": "https://perp-tow.vercel.app",
     "demo": "https://youtu.be/0ZNcl_dnW_k"
   },
   "testInstructions": [
